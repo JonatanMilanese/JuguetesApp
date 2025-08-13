@@ -1,0 +1,104 @@
+﻿@page "/juguetes"
+@using JuguetesApp.Models
+@using JuguetesApp.Services
+@inject JugueteService JugueteService
+
+<h3 class="text-center mt-4">Gestión de Juguetes</h3>
+
+<div class="container mt-4">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var juguete in juguetes)
+        {
+            <div class="col">
+                <div class="card h-100 shadow">
+                    <img src="@juguete.Imagen" class="card-img-top" style="height: 200px; object-fit: contain;" />
+                    <div class="card-body">
+                        <h5 class="card-title">@juguete.Nombre</h5>
+                        <p class="card-text">@juguete.Descripcion</p>
+                        <p class="fw-bold">$@juguete.Precio</p>
+                        <button class="btn btn-sm btn-warning me-2" @onclick="() => Editar(juguete)">Editar</button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => Eliminar(juguete.Id)">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <hr class="my-4" />
+    <h5>@(editando ? "Editar Juguete" : "Nuevo Juguete")</h5>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label class="form-label">Nombre</label>
+                <input class="form-control" @bind="form.Nombre" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Descripción</label>
+                <textarea class="form-control" @bind="form.Descripcion"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Precio</label>
+                <input class="form-control" @bind="form.Precio" type="number" step="0.01" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Imagen (ruta local)</label>
+                <input class="form-control" @bind="form.Imagen" />
+                <div class="form-text">Ej: images/juguetes/auto.png</div>
+            </div>
+            <button class="btn btn-success me-2" @onclick="Guardar">@((editando ? "Guardar Cambios" : "Agregar"))</button>
+            @if (editando)
+            {
+                <button class="btn btn-secondary" @onclick="Cancelar">Cancelar</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Juguete> juguetes = new();
+    private Juguete form = new();
+    private bool editando = false;
+
+    protected override void OnInitialized()
+    {
+        juguetes = JugueteService.GetAll();
+    }
+
+    private void Guardar()
+    {
+        if (editando)
+            JugueteService.Update(form);
+        else
+            JugueteService.Add(form);
+
+        form = new Juguete();
+        editando = false;
+    }
+
+    private void Editar(Juguete j)
+    {
+        form = new Juguete
+        {
+            Id = j.Id,
+            Nombre = j.Nombre,
+            Descripcion = j.Descripcion,
+            Precio = j.Precio,
+            Imagen = j.Imagen
+        };
+        editando = true;
+    }
+
+    private void Eliminar(int id)
+    {
+        JugueteService.Delete(id);
+        form = new Juguete();
+        editando = false;
+    }
+
+    private void Cancelar()
+    {
+        form = new Juguete();
+        editando = false;
+    }
+}
